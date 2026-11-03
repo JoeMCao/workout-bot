@@ -89,6 +89,7 @@ function serializeHistoryRow(set: Awaited<ReturnType<typeof getExerciseHistory>>
     reps: set.reps,
     rpe: set.rpe,
     rir: set.rir,
+    restSeconds: set.restSeconds,
     painFlag: set.painFlag,
     painNotes: set.painNotes,
     notes: set.notes,

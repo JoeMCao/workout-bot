@@ -249,6 +249,8 @@ model ExerciseSet {
   reps        Int?
   rpe         Float?
   rir         Float?
+  /// Reported rest before this set, in whole seconds; null means unknown.
+  restSeconds Int?
   painFlag    Boolean        @default(false)
   painNotes   String?
   notes       String?

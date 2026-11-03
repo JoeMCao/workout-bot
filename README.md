@@ -9,7 +9,7 @@ Workout Bot API lets you talk to a GPT from your phone during training while the
 ## What It Does
 
 - Logs workout sessions from a Custom GPT Action.
-- Captures every completed set with exercise name, load, reps, RPE, RIR, pain flags, and notes.
+- Captures every completed set with exercise name, load, reps, RPE, RIR, rest time, pain flags, and notes.
 - Stores session-level readiness signals such as low back pain, elbow irritation, neck tightness, fatigue, motivation, and soreness areas.
 - Supports WHOOP-related recovery fields for sleep, HRV, resting heart rate, strain, and raw payloads.
 - Retrieves recent sessions and exercise history so a GPT can adjust training based on real history.
@@ -151,6 +151,8 @@ Use the exact `slot.id` returned by the current training plan as `planSlotId`. A
 ## Guided sets and saving
 
 The coach proposes one exact set at a time. “Done” confirms that proposal; a completed deviation changes only the reported fields. Confirmed sets stay pending in the conversation until the exercise ends, the user says “save now,” or the workout ends. Superset transitions do not end an exercise. Pending sets are not durable until a batch succeeds.
+
+Sets support optional `restSeconds`: the reported rest **before** that set, in whole seconds (zero is allowed). Unknown rest remains null; do not derive it from completion/save timestamps or backfill prescribed rests as actuals. Create requests can omit it; set updates accept null to clear it. Logging, recent sessions, exercise history, and coach context return the field.
 
 `POST /api/sets/batch` (`logExerciseSets` in GPT Actions, `log_completed_sets` in MCP) accepts `{ sessionId, sets }`. Each of 1–100 sets contains `exerciseName`, a distinct stable `clientEventId`, and the existing optional set fields. All new sets and write receipts commit together. The response contains `sets` and `receipts` in request order (201 when any row is new, 200 when all are replayed). Retry unchanged IDs and payloads after uncertainty; an ID reused with changed data fails with 409. Corrections after saving use existing update operations. Supply actual completion timestamps when known; otherwise `completedAt` uses the database save time.
 

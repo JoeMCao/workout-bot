@@ -11,6 +11,7 @@ export type RecentSetPayload = {
   reps: number | null;
   rpe: number | null;
   rir: number | null;
+  restSeconds: number | null;
   painFlag: boolean;
   painNotes: string | null;
   notes: string | null;
@@ -36,6 +37,7 @@ type SetRowInput = {
   reps: number | null;
   rpe: number | null;
   rir: number | null;
+  restSeconds: number | null;
   painFlag: boolean;
   painNotes: string | null;
   notes: string | null;
@@ -108,6 +110,7 @@ function serializeSetRow(set: SetRowInput): RecentSetPayload {
     reps: set.reps,
     rpe: set.rpe,
     rir: set.rir,
+    restSeconds: set.restSeconds,
     painFlag: set.painFlag,
     painNotes: set.painNotes,
     notes: set.notes,

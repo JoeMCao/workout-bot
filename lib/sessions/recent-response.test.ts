@@ -13,6 +13,7 @@ const baseSet = {
   reps: 8,
   rpe: null,
   rir: null,
+  restSeconds: 90,
   painFlag: false,
   painNotes: null,
   notes: "slow eccentric",
@@ -34,6 +35,7 @@ test("groups sets by exerciseId with canonical name only", () => {
       id: "set-2",
       exerciseId: "e1",
       setNumber: 2,
+      restSeconds: null,
       notes: null
     }
   ]);
@@ -41,6 +43,7 @@ test("groups sets by exerciseId with canonical name only", () => {
   assert.equal(exercises[0].id, "e1");
   assert.equal(exercises[0].name, "Bench Press");
   assert.equal(exercises[0].sets.length, 2);
+  assert.deepEqual(exercises[0].sets.map((set) => set.restSeconds), [90, null]);
 });
 
 test("serializeWorkoutSessionForRecentApi uses simplified exercise shape", () => {

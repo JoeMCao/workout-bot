@@ -358,6 +358,7 @@ export function createWorkoutMcpHandler(scopes: readonly string[], oauthResource
           reps: set.reps,
           rpe: set.rpe,
           rir: set.rir,
+          restSeconds: set.restSeconds,
           painFlag: set.painFlag,
           painNotes: set.painNotes,
           notes: set.notes,

@@ -35,6 +35,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         reps: s.reps,
         rpe: s.rpe,
         rir: s.rir,
+        restSeconds: s.restSeconds,
         painFlag: s.painFlag,
         painNotes: s.painNotes,
         notes: s.notes,

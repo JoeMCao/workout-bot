@@ -30,6 +30,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         reps: updated.reps,
         rpe: updated.rpe,
         rir: updated.rir,
+        restSeconds: updated.restSeconds,
         painFlag: updated.painFlag,
         painNotes: updated.painNotes,
         notes: updated.notes,

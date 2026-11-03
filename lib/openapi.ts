@@ -1655,6 +1655,12 @@ export function buildOpenApiSpec(baseUrl: string) {
             rir: {
               type: "number"
             },
+            restSeconds: {
+              type: "integer",
+              minimum: 0,
+              maximum: 2147483647,
+              description: "Reported rest before this set in whole seconds; unknown rest is omitted. Do not infer from save timestamps."
+            },
             painFlag: {
               type: "boolean",
               default: false
@@ -1687,6 +1693,8 @@ export function buildOpenApiSpec(baseUrl: string) {
             reps: { type: "integer", nullable: true },
             rpe: { type: "number", nullable: true },
             rir: { type: "number", nullable: true },
+            restSeconds: { type: "integer", minimum: 0, maximum: 2147483647, nullable: true,
+              description: "Reported rest before this set in seconds. Null clears the value." },
             painFlag: { type: "boolean" },
             painNotes: { type: "string", nullable: true },
             notes: { type: "string", nullable: true },
@@ -1834,6 +1842,13 @@ export function buildOpenApiSpec(baseUrl: string) {
             rir: {
               type: "number",
               nullable: true
+            },
+            restSeconds: {
+              type: "integer",
+              minimum: 0,
+              maximum: 2147483647,
+              nullable: true,
+              description: "Reported rest before this set in whole seconds; unknown rest is null."
             },
             painFlag: {
               type: "boolean"

@@ -107,6 +107,8 @@ export const createSetSchema = z.object({
   reps: z.number().int().optional(),
   rpe: z.number().optional(),
   rir: z.number().optional(),
+  restSeconds: z.number().int().min(0).max(2147483647).optional()
+    .describe("Reported rest before this set, in whole seconds. Omit when unknown; do not infer from save timestamps."),
   painFlag: z.boolean().optional(),
   painNotes: optionalTrimmedString,
   /** Transient execution context (tempo, pain, assistance, etc.); mechanically distinct movements belong in exerciseName. */
@@ -138,6 +140,8 @@ export const updateSetSchema = z
     reps: z.number().int().nullable().optional(),
     rpe: z.number().nullable().optional(),
     rir: z.number().nullable().optional(),
+    restSeconds: z.number().int().min(0).max(2147483647).nullable().optional()
+      .describe("Reported rest before this set, in whole seconds. Null clears the value."),
     painFlag: z.boolean().optional(),
     painNotes: z.string().nullable().optional(),
     notes: z.string().nullable().optional(),

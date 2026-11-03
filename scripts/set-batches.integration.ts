@@ -48,8 +48,8 @@ test("batch set persistence through the REST handler", async (t) => {
   const count = () => prisma.exerciseSet.count({ where: { sessionId } });
   const batch = { sessionId, sets: [
     { ...set("first"), setNumber: 1, completedAt: "2026-09-23T12:00:00.000Z" },
-    { ...set("second", 10), setNumber: 2, notes: "Reported 10 instead of 12" },
-    { ...set("third", 10), setNumber: 3, weight: 35 }
+    { ...set("second", 10), setNumber: 2, restSeconds: 90, notes: "Reported 10 instead of 12" },
+    { ...set("third", 10), setNumber: 3, restSeconds: 0, weight: 35 }
   ] };
 
   await t.test("stale plan IDs return recovery instructions, create nothing, and can be corrected", async () => {
@@ -105,6 +105,7 @@ test("batch set persistence through the REST handler", async (t) => {
     for (const body of [ { sessionId, sets: [] }, { sessionId, sets: [set("dup"), set("dup")] },
       { sessionId, sets: [{ exerciseName: name }] },
       { sessionId, sets: [{ ...set("bad"), reps: 10.5 }] },
+      ...[-1, 1.5, 2147483648, "90"].map((restSeconds) => ({ sessionId, sets: [{ ...set("bad-rest"), restSeconds }] })),
       { sessionId, sets: [{ ...set("other-session"), sessionId: "other" }] },
       { sessionId, sets: Array.from({ length: 101 }, (_, i) => set(`large-${i}`)) } ]) {
       assert.equal((await post(body)).status, 400);
@@ -117,6 +118,7 @@ test("batch set persistence through the REST handler", async (t) => {
     assert.deepEqual(result.body.sets.map((s: { weight: number; reps: number }) => [s.weight, s.reps]), [[40, 12], [40, 10], [35, 10]]);
     assert.equal(result.body.sets[0].completedAt, "2026-09-23T12:00:00.000Z");
     assert.equal(result.body.sets[1].rpe, null);
+    assert.deepEqual(result.body.sets.map((s: { restSeconds: number | null }) => s.restSeconds), [null, 90, 0]);
     assert.equal(result.body.sets[1].notes, "Reported 10 instead of 12");
     assert.equal(result.body.receipts.length, 3);
     assert.equal(await count(), 3);
@@ -138,7 +140,7 @@ test("batch set persistence through the REST handler", async (t) => {
     assert.equal(await prisma.writeEvent.findUnique({ where: { clientEventId: set("rollback").clientEventId } }), null);
   });
   await t.test("changed payload under an existing event ID rolls back the entire batch", async () => {
-    assert.equal((await post({ sessionId, sets: [set("conflict-rollback"), { ...batch.sets[0], reps: 5 }] })).status, 409);
+    assert.equal((await post({ sessionId, sets: [set("conflict-rollback"), { ...batch.sets[0], restSeconds: 60 }] })).status, 409);
     assert.equal(await count(), 3);
     assert.equal(await prisma.writeEvent.findUnique({ where: { clientEventId: set("conflict-rollback").clientEventId } }), null);
   });
@@ -154,9 +156,13 @@ test("batch set persistence through the REST handler", async (t) => {
   });
   await t.test("saved corrections survive a replay and create no duplicate", async () => {
     const original = await post(batch);
-    await updateExerciseSet(original.body.sets[1].id, { reps: 9 });
+    await updateExerciseSet(original.body.sets[1].id, { reps: 9, restSeconds: 120 });
     const replay = await post(batch);
     assert.equal(replay.body.sets[1].reps, 9);
+    assert.equal(replay.body.sets[1].restSeconds, 120);
+    const cleared = await updateExerciseSet(original.body.sets[1].id, { restSeconds: null });
+    assert.equal(cleared.restSeconds, null);
+    assert.equal(cleared.reps, 9);
     assert.equal(await count(), 4);
   });
   await t.test("concurrent overlapping retries create each event exactly once", async () => {
@@ -176,5 +182,8 @@ test("batch set persistence through the REST handler", async (t) => {
     assert.ok(spec.paths["/api/sets/batch"].post.description.length <= 300, "GPT Actions descriptions must fit the editor limit");
     assert.equal("/api/sets" in spec.paths, false, "Legacy single-set route is omitted from the GPT Action budget");
     assert.deepEqual(spec.components.schemas.CreateSetsBatchRequest.required, ["sessionId", "sets"]);
+    assert.equal(spec.components.schemas.CreateSetRequest.properties.restSeconds.minimum, 0);
+    assert.equal(spec.components.schemas.UpdateSetRequest.properties.restSeconds.nullable, true);
+    assert.equal(spec.components.schemas.ExerciseSet.properties.restSeconds.nullable, true);
   });
 });
