@@ -53,7 +53,7 @@ import {
   getWhoopStatus,
   syncWhoopWorkouts
 } from "@/lib/whoop/sync";
-import { syncWhoopRecovery } from "@/lib/whoop/health-context-sync";
+import { syncWhoopHealthContext } from "@/lib/whoop/health-context-sync";
 import { getHealthMeasurements } from "@/lib/services/health-measurements";
 import { getBodyWeight } from "@/lib/services/body-weight";
 import { getWhoopBodyMeasurement } from "@/lib/whoop/body-measurement";
@@ -690,7 +690,7 @@ export function createWorkoutMcpHandler(scopes: readonly string[], oauthResource
         annotations: { idempotentHint: true, openWorldHint: true }
       },
       (args) => callTool(async () => ({
-        result: await syncWhoopRecovery({
+        result: await syncWhoopHealthContext({
           ...args,
           log: createWhoopSyncLogger({ userId: null })
         }),

@@ -46,8 +46,8 @@ export async function queryWhoopHealthContextDays(options: {
       DEFAULT_USER_TIMEZONE
     );
 
-    const [sleep, recovery] = await Promise.all([
-      prisma.whoopSleep.findFirst({
+    const [sleeps, recovery] = await Promise.all([
+      prisma.whoopSleep.findMany({
         where: { localDate },
         orderBy: [{ endedAt: "desc" }, { startedAt: "desc" }]
       }),
@@ -56,6 +56,15 @@ export async function queryWhoopHealthContextDays(options: {
         orderBy: { updatedAt: "desc" }
       })
     ]);
+
+    // A later nap must not replace the main sleep used to calculate recovery.
+    const sleep =
+      sleeps.find((row) => row.sourceSleepId === recovery?.sleepId) ??
+      sleeps.find((row) => {
+        const raw = row.rawPayloadJson;
+        return !(raw && typeof raw === "object" && !Array.isArray(raw) && raw.nap === true);
+      }) ??
+      null;
 
     context.push({ localDate, sleep, recovery });
   }
