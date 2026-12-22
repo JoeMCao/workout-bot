@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { canonicalizeJson } from "@/lib/canonical-json";
 import { WriteConflictError } from "@/lib/services/errors";
 
-export type WriteSource = "mcp" | "rest";
+export type WriteSource = "mcp" | "rest" | "import";
 
 export type WriteReceipt = {
   status: "created" | "replayed";

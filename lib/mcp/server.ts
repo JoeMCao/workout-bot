@@ -55,6 +55,8 @@ import {
 } from "@/lib/whoop/sync";
 import { syncWhoopHealthContext } from "@/lib/whoop/health-context-sync";
 import { getHealthMeasurements } from "@/lib/services/health-measurements";
+import { saveCoachingContext, saveBodyCompositionScan } from "@/lib/services/coaching-context";
+import { saveCoachingContextSchema, saveBodyCompositionScanSchema } from "@/lib/coaching-context-validation";
 import { getBodyWeight } from "@/lib/services/body-weight";
 import { getWhoopBodyMeasurement } from "@/lib/whoop/body-measurement";
 import { WhoopSyncError } from "@/lib/whoop/sync-error";
@@ -224,7 +226,7 @@ export function createWorkoutMcpHandler(scopes: readonly string[], oauthResource
       {
         title: "Get Training Context",
         description:
-          "Return bounded workout, set, activity, persisted WHOOP recovery, and WHOOP status context for planning. Does not sync WHOOP.",
+          "Load at the start of every Workout Buddy coaching conversation and refresh on a new Los Angeles day or relevant saves. Returns approved objectives/briefing, weekly plan, recent actuals, dated health measurements and weight trend, DEXA baselines, finger/Iron Neck history, WHOOP sleep/recovery and explicit freshness/gaps. Read-only; does not sync WHOOP. Unavailable is not empty, and sync time is not measurement time.",
         inputSchema: {
           sessionLimit: z.number().int().min(1).max(10).optional(),
           activityLimit: z.number().int().min(1).max(20).optional(),
@@ -236,6 +238,28 @@ export function createWorkoutMcpHandler(scopes: readonly string[], oauthResource
       },
       (args) => readTool(() => getTrainingContext(args))
     );
+
+    server.registerTool("save_coaching_context", {
+      title: "Save Approved Coaching Context",
+      description: "Save a complete briefing, objectives and constraints only after the user approves the exact content. Read get_training_context first; preserve unrelated goals and restrictions. expectedVersion=0 creates, otherwise use the current version. Keep measurements in their own records. approvedOn is the actual approval date, never assumed from import time. Reuse clientEventId and payload on retries; re-read after saving.",
+      inputSchema: saveCoachingContextSchema.shape,
+      ...secure(WRITE_SCOPE),
+      annotations: { idempotentHint: true, openWorldHint: false }
+    }, (input) => callTool(async () => {
+      const result = await saveCoachingContext(input);
+      return { coachingContext: result.value, receipt: result.receipt };
+    }));
+
+    server.registerTool("save_body_composition_scan", {
+      title: "Save Body Composition Scan",
+      description: "Save a user-requested DEXA scan with provider identity, source and actual scan date. Use expectedVersion=0 for a new scan; use the saved version for an explicitly requested correction. Keep home-scale readings separate; never invent timezone or exact time. Lean tissue is not muscle alone and RMR is estimated. Reuse the same clientEventId and payload on retries; re-read get_training_context to verify.",
+      inputSchema: saveBodyCompositionScanSchema.shape,
+      ...secure(WRITE_SCOPE),
+      annotations: { idempotentHint: true, openWorldHint: false }
+    }, (input) => callTool(async () => {
+      const result = await saveBodyCompositionScan(input);
+      return { scan: result.value, receipt: result.receipt };
+    }));
 
     server.registerTool(
       "get_weekly_training_review",

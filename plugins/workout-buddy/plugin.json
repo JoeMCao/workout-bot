@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "workout-buddy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Private workout coaching, training history and confirmed exercise logging.",
   "author": {
     "name": "Jose Cao"

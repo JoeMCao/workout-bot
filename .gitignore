@@ -11,3 +11,6 @@ prisma/dev.db
 
 # Personal coaching references belong only in the locally built private plugin.
 plugins/workout-buddy/skills/workout-buddy/references/
+
+# Private coaching/DEXA import files must never enter the public repository.
+private-data/

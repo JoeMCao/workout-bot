@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test",
+    "test": "node --import tsx --test",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
@@ -23,7 +23,9 @@
     "test:weight": "node --import tsx --test scripts/body-weight.integration.ts",
     "test:health-sync": "node --import tsx --test scripts/health-sync.integration.ts",
     "test:plugin": "node --import tsx --test scripts/plugin-auth.test.ts",
-    "plugin:package": "tsx scripts/package-workout-plugin.ts"
+    "plugin:package": "tsx scripts/package-workout-plugin.ts",
+    "test:training-context": "node --import tsx --test lib/training-context-summary.test.ts lib/coaching-context-validation.test.ts scripts/training-context.integration.ts",
+    "import:coaching-context": "tsx scripts/import-coaching-context.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",

@@ -327,3 +327,34 @@ model OmronPulse {
   @@unique([sourceName, measuredAt])
   @@index([measuredAt])
 }
+
+/// Owner-approved coaching direction; current measurements live in their own records.
+model CoachingContext {
+  id          String   @id @default("default")
+  version     Int      @default(1)
+  objectives  Json
+  constraints Json
+  briefing    String
+  approvedOn  String
+  sourceNote  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Provider scan identity and date are separate from import time; no invented UTC instant.
+model BodyCompositionScan {
+  id             String   @id @default(cuid())
+  provider       String
+  sourceRecordId String
+  method         String   @default("DEXA")
+  measuredOn     String
+  measuredTime   String?
+  timezone       String?
+  version        Int      @default(1)
+  data           Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([provider, sourceRecordId])
+  @@index([measuredOn, measuredTime])
+}

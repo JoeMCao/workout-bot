@@ -1,5 +1,7 @@
 # Workout Buddy private plugin
 
+Starting-context extension: see [TRAINING_CONTEXT.md](TRAINING_CONTEXT.md) for the version 1.3.0 package, private coaching/DEXA import, freshness policy and rollout verification. A built package is not proof that the installed plugin has been updated.
+
 ## Status and rollout
 
 October 26, 2026: OAuth backend deployed, separate Auth0 application/API configured, and the private ChatGPT plugin connected. Coaching package version **1.2.0** is installed with one application and one skill, including a separate approved-goals reference. The existing Custom GPT and key-authenticated clients continue using their current routes. First real workout logging acceptance is still pending.
@@ -60,7 +62,7 @@ On a fresh checkout, place the approved files at:
 
 Use relative links between these references. Packaging fails if any required reference is missing; do not replace them with invented profile facts.
 
-The private ChatGPT project uses a text copy of the approved goals and the owner's selected source documents, with project instructions directing coaching and durable record access through the plugin. When goals change, update the private goals reference, publish the next plugin package, and replace the project's dated text copy together. Project sources are snapshots, not an automatic sync. Keep personal source documents and project identifiers out of this public repository.
+The private ChatGPT project uses a text copy of the approved goals and selected source documents, with project instructions directing coaching and durable record access through the plugin. When a saved `coachingContext` is available, it supplies current approved objectives, constraints and briefing; the private goals reference is dated fallback/history. Change goals through the reviewed, versioned context write rather than requiring a package release. Project sources remain snapshots, not an automatic sync. Keep personal source documents and project identifiers out of this public repository.
 
 For an initial portable package:
 

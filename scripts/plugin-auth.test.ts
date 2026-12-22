@@ -90,7 +90,7 @@ test("Workout OAuth isolates the audience, identity, permissions and transport",
     const init=await decode(await handlePluginMcp(request(rpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"test",version:"1"}})),verify));
     assert.equal(init.result.serverInfo.name,"workout-bot");
     const result=await decode(await handlePluginMcp(request(rpc("tools/list")),verify));
-    assert.equal(result.result.tools.length, 34);
+    assert.equal(result.result.tools.length, 36);
     for(const tool of result.result.tools) {
       assert.deepEqual(tool._meta.securitySchemes,[{type:"oauth2",scopes:[tool.annotations?.readOnlyHint ? READ_SCOPE : WRITE_SCOPE]}],tool.name);
     }
@@ -101,7 +101,9 @@ test("Workout OAuth isolates the audience, identity, permissions and transport",
       ["delete_sensation_check_in",{checkInId:"test-id",confirm:true}],
       ["delete_activity_session",{activityId:"test-id",confirm:true}],
       ["log_completed_sets",{sessionId:"test-session",sets:[{exerciseName:"Squat",clientEventId:"set-1",reps:5}]}],
-      ["sync_whoop_workouts",{}], ["sync_whoop_recovery",{}]
+      ["sync_whoop_workouts",{}], ["sync_whoop_recovery",{}],
+      ["save_coaching_context", { objectives: ["Test goal"], constraints: [], briefing: "", approvedOn: "2026-01-07", sourceNote: "Fictional approved fixture", expectedVersion: 0, clientEventId: "denied-profile", confirm: true }],
+      ["save_body_composition_scan", { provider: "Example Lab", sourceRecordId: "denied", method: "DEXA", measuredOn: "2026-01-07", sourceNote: "Fictional test scan", totalMassLb: 180, bodyFatPercent: 20, fatMassLb: 36, leanSoftTissueMassLb: 137, boneMineralContentLb: 7, expectedVersion: 0, clientEventId: "denied-scan", confirm: true }]
     ] as const) {
       const result=await decode(await handlePluginMcp(request(rpc("tools/call",{name,arguments:args}),readonlyToken),verify));
       assert.equal(result.result.isError,true, name);
@@ -134,7 +136,7 @@ test("Workout OAuth isolates the audience, identity, permissions and transport",
     assert.equal((await legacy(request(rpc("tools/list"),null))).status,401);
     assert.equal((await legacy(request(rpc("tools/list"),fullToken))).status,401);
     const response=await decode(await legacy(request(rpc("tools/list"),"legacy-test-key")));
-    assert.equal(response.result.tools.length,34);
+    assert.equal(response.result.tools.length,36);
     assert.ok(response.result.tools.every((tool: {_meta?: unknown}) => !tool._meta));
   });
 });
