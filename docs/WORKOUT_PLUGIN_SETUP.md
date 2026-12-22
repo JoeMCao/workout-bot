@@ -2,6 +2,8 @@
 
 Starting-context extension: see [TRAINING_CONTEXT.md](TRAINING_CONTEXT.md) for the version 1.3.0 package, private coaching/DEXA import, freshness policy and rollout verification. A built package is not proof that the installed plugin has been updated.
 
+The generic [ChatGPT project instructions](../GPT/workout-buddy-project-instructions.txt) route fresh Workout Buddy project chats to live `get_training_context`. Fresh-conversation retrieval was verified on December 22, 2026; the acceptance procedure and its scope are recorded in the context guide. Project instructions are configured in ChatGPT separately from a Git push, and do not change a legacy Custom GPT automatically.
+
 ## Status and rollout
 
 October 26, 2026: OAuth backend deployed, separate Auth0 application/API configured, and the private ChatGPT plugin connected. Coaching package version **1.2.0** is installed with one application and one skill, including a separate approved-goals reference. The existing Custom GPT and key-authenticated clients continue using their current routes. First real workout logging acceptance is still pending.

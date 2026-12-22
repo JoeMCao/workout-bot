@@ -50,6 +50,16 @@ Each record and its receipt are transactional; the file is not one atomic batch.
 3. Package/upload the private skill update to the existing registered app. The source registration targets version 1.3.0; local packaging alone does not update the installed plugin.
 4. In a new Workout Buddy conversation, verify starting-context retrieval, actual dates, gaps and dated objectives. Refresh on a new local day and relevant saves/syncs; do not repeatedly fetch between sets. Skills cannot guarantee execution in unrelated ChatGPT chats.
 
+## ChatGPT project startup
+
+Use [the project instructions template](../GPT/workout-buddy-project-instructions.txt) in the Workout Buddy ChatGPT project's instructions. This routes new project conversations to the installed private plugin and live context. The template contains behavior only; personal goals, health measurements, the briefing and private project identifiers are not stored in Git.
+
+After live context and scan readback are verified, superseded project attachments can be removed with owner approval. Preserve private backups first. An old PDF or goals snapshot must not remain the authority for current measurements or goals.
+
+December 22, 2026 acceptance: a fresh Workout Buddy project conversation used a natural opening question plus explicit read-only/no-sync restrictions. The prompt did not name a tool or provide expected context values. The visible activity showed Workout Buddy and Health retrieval; the response identified the current saved context version, dated DEXA history, separate stale scale readings, training preferences and missing WHOOP coverage. It reported no record changes or WHOOP sync. This verifies one fresh-conversation startup in that project, not execution in every unrelated chat or a legacy Custom GPT.
+
+To repeat the check, start a new chat inside the configured project and ask what to focus on, explicitly prohibiting saves and synchronization. Inspect the visible tool activity and returned context before calling startup verified. A separately configured legacy Custom GPT still needs its own Action/MCP setup and instructions; the project template does not update it automatically.
+
 Run `test:training-context` against a disposable local `workout_bot_context_test` database after migrations. Tests cover real persistence, retries, competing version writes, scan corrections/order, source separation, read-only behavior, unscored readiness and partial source failure. `test:plugin` checks discovery and read-only denial of the new writes. Also run TypeScript, targeted lint and a production build.
 
 If rolling back the application, retain the additive tables and private records; older code ignores them. Do not drop personal evidence as part of a code rollback.
